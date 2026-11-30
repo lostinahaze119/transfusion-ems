@@ -1,0 +1,893 @@
+/* ==========================================================================
+   新竹縣政府消防局 到院前緊急輸血評估與紀錄系統
+   Apple.com Cupertino Minimalist Design System
+   ========================================================================== */
+
+:root {
+  --apple-bg: #F5F5F7;
+  --apple-card: #FFFFFF;
+  --apple-ink: #1D1D1F;
+  --apple-ink-secondary: #6E6E73;
+  --apple-ink-tertiary: #86868B;
+  --apple-border: rgba(0, 0, 0, 0.08);
+  --apple-border-strong: rgba(0, 0, 0, 0.14);
+
+  --apple-blue: #0071E3;
+  --apple-blue-hover: #0077ED;
+  --apple-blue-subtle: #F0F7FF;
+
+  --apple-crimson: #D70015;
+  --apple-crimson-subtle: #FFF2F2;
+  --apple-green: #16A34A;
+  --apple-green-subtle: #F0FDF4;
+  --apple-amber: #D97706;
+  --apple-amber-subtle: #FFFBEB;
+
+  --slate-400: #94A3B8;
+  --slate-700: #334155;
+
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 9999px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html.sig-modal-open, body.sig-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+  height: 100% !important;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background-color: var(--apple-bg);
+  color: var(--apple-ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 48px;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* 1. Sticky Frosted Glass Header */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--apple-border);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-zone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--apple-crimson);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  box-shadow: 0 2px 8px rgba(215, 0, 21, 0.22);
+}
+
+.brand-text h1 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--apple-ink);
+  line-height: 1.25;
+}
+
+.brand-text p {
+  font-size: 11px;
+  color: var(--apple-ink-tertiary);
+  letter-spacing: 0.02em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.live-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--apple-ink-secondary);
+  background: rgba(0, 0, 0, 0.04);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 2. Buttons (Apple Pill Style) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+  font-family: inherit;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--apple-blue);
+  color: #FFFFFF;
+}
+.btn-primary:hover {
+  background: var(--apple-blue-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #1D1D1F;
+  color: #FFFFFF;
+}
+.btn-secondary:hover {
+  background: #333336;
+}
+
+.btn-outline {
+  background: #FFFFFF;
+  color: var(--apple-ink);
+  border-color: var(--apple-border-strong);
+}
+.btn-outline:hover {
+  background: #F5F5F7;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--apple-ink-secondary);
+}
+.btn-ghost:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--apple-ink);
+}
+
+.btn-warning {
+  background: var(--apple-amber-subtle);
+  color: #B45309;
+  border-color: #FDE68A;
+}
+
+.btn-line {
+  background: #06C755;
+  color: #FFFFFF;
+}
+.btn-line:hover {
+  background: #05B34C;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.text-danger { color: var(--apple-crimson) !important; }
+.text-success { color: var(--apple-green) !important; }
+.font-bold { font-weight: 700; }
+
+/* 3. Case Summary Bar (Apple Card Grid) */
+.case-summary-bar {
+  margin-top: 20px;
+}
+
+.case-grid {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--apple-ink-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.form-control, .table-input {
+  width: 100%;
+  padding: 8px 11px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--apple-ink);
+  background: #FAFAFC;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.form-control:focus, .table-input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
+}
+
+.field-locked {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  border-color: #CBD5E1 !important;
+  cursor: not-allowed;
+}
+
+/* 4. Segmented Control Tabs (Apple Pill Bar) */
+.main-content {
+  margin-top: 20px;
+}
+
+.tabs-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(118, 118, 128, 0.12);
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-btn {
+  flex: 1 0 auto;
+  padding: 9px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apple-ink-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--apple-ink);
+}
+
+.tab-btn.active {
+  background: #FFFFFF;
+  color: var(--apple-ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.tab-btn.active i {
+  color: var(--apple-blue);
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+  animation: fadeUp 0.22s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 5. Sheet Card & Section Boxes */
+.sheet-card {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.sheet-header {
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--apple-border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.badge-code {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--apple-blue);
+  background: var(--apple-blue-subtle);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+
+.sheet-title-group h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--apple-ink);
+}
+
+.sheet-subtitle {
+  font-size: 12.5px;
+  color: var(--apple-ink-secondary);
+  margin-top: 3px;
+}
+
+.sheet-body {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-alert {
+  background: #F9F9FB;
+  border: 1px solid var(--apple-border);
+  border-left: 3px solid var(--apple-crimson);
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  color: var(--apple-ink);
+  line-height: 1.6;
+}
+
+.section-box, .sig-section-box {
+  background: #FFFFFF;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.section-title, .sub-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--apple-ink);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title i, .sub-title i {
+  color: var(--apple-blue);
+}
+
+.grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.mt-3 { margin-top: 14px; }
+.mb-3 { margin-bottom: 14px; }
+
+/* 6. Touch-Friendly Choice Cards & Checkboxes */
+.choice-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.choice-radio {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--apple-border-strong);
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.choice-radio:hover {
+  border-color: var(--apple-blue);
+  background: #FAFAFC;
+}
+
+.choice-radio:has(input:checked) {
+  border-color: var(--apple-blue);
+  background: var(--apple-blue-subtle);
+  box-shadow: 0 0 0 1px var(--apple-blue);
+}
+
+.choice-radio input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--apple-blue);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.choice-text {
+  font-size: 13px;
+  color: var(--apple-ink-secondary);
+  line-height: 1.45;
+}
+
+.choice-text strong {
+  display: block;
+  color: var(--apple-ink);
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.indication-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.check-inline, .check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--apple-ink);
+  cursor: pointer;
+}
+
+.check-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 16px;
+}
+
+.check-item {
+  padding: 9px 12px;
+  background: #FAFAFC;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-sm);
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--apple-blue);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  filter: grayscale(0.3);
+}
+
+/* 7. Emergency Notice & Switch */
+.emergency-notice-box {
+  background: var(--apple-amber-subtle);
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  font-size: 13.5px;
+  color: #78350F;
+}
+
+.notice-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.postpone-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(180, 83, 9, 0.15);
+}
+
+/* 8. Signature Slots */
+.sig-slot-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sig-slot-wrap label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--apple-ink-secondary);
+}
+
+.sig-block {
+  height: 96px;
+  border: 1.5px dashed rgba(0, 0, 0, 0.18);
+  border-radius: var(--radius-md);
+  background: #FAFAFC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  padding: 6px;
+}
+
+.sig-block:hover {
+  border-color: var(--apple-blue);
+  background: var(--apple-blue-subtle);
+}
+
+.sig-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--apple-ink-tertiary);
+  font-size: 12.5px;
+}
+
+.sig-placeholder i {
+  font-size: 18px;
+  color: var(--apple-blue);
+}
+
+/* 9. Remote Doctor Sign Control Panel */
+.remote-sign-card {
+  background: #F9FAFB;
+  border: 1px solid rgba(0, 113, 227, 0.22);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.remote-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.remote-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.badge-idle { background: #E2E8F0; color: #334155; }
+.badge-pending { background: #FEF3C7; color: #B45309; }
+.badge-signed { background: #DCFCE7; color: #15803D; }
+
+.remote-link-box {
+  margin-top: 12px;
+  padding: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.remote-link-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+/* 10. Medical Tables */
+.table-responsive {
+  overflow-x: auto;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-md);
+}
+
+.medical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.medical-table th {
+  background: #F5F5F7;
+  color: var(--apple-ink-secondary);
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--apple-border);
+  white-space: nowrap;
+}
+
+.medical-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--apple-border);
+  vertical-align: middle;
+}
+
+.medical-table tr:last-child td {
+  border-bottom: none;
+}
+
+.item-modified {
+  background: #FEF9C3 !important;
+  border-color: #FACC15 !important;
+}
+
+.equip-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #F9F9FB;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-md);
+}
+
+.badge-status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+.status-editing { background: #E0F2FE; color: #0369A1; }
+.status-locked { background: #FEF3C7; color: #B45309; }
+.status-modifying { background: #FCE7F3; color: #BE185D; }
+.status-completed { background: #DCFCE7; color: #15803D; }
+
+/* 11. Reaction Protocol Steps */
+.reaction-status-box {
+  padding: 14px 16px;
+  background: #FAFAFC;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-md);
+}
+
+.reaction-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.protocol-action-box {
+  border: 1px solid rgba(215, 0, 21, 0.2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.protocol-header {
+  background: var(--apple-crimson-subtle);
+  color: var(--apple-crimson);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.protocol-header h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.protocol-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #FFFFFF;
+}
+
+.step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #FAFAFC;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--apple-border);
+}
+
+.step-badge {
+  background: var(--apple-crimson);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.step-title { font-size: 13.5px; color: var(--apple-ink); margin-bottom: 2px; }
+.step-desc { font-size: 12.5px; color: var(--apple-ink-secondary); }
+
+/* 12. Full-Screen Mobile/Tablet Signature Modal & Settings Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-dialog {
+  background: #FFFFFF;
+  width: 92vw;
+  max-width: 680px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+}
+
+/* 滿版手寫簽名板（手機與平板直橫向均不捲動） */
+.modal-dialog.fullscreen-sig {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.modal-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--apple-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--apple-ink-tertiary);
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 16px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sig-hint {
+  font-size: 13px;
+  color: var(--apple-ink-secondary);
+  margin-bottom: 10px;
+}
+
+.canvas-container {
+  flex: 1;
+  min-height: 240px;
+  border: 1.5px solid var(--apple-border-strong);
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas-container canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--apple-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: #FAFAFC;
+}
+
+/* 13. Remote Signer Standalone View (醫師端遠端簽核模式) */
+#remote-signer-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.remote-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+  font-size: 13px;
+}
+
+.rs-item-label {
+  font-size: 11px;
+  color: var(--apple-ink-tertiary);
+  font-weight: 600;
+}
+
+.rs-item-val {
+  font-size: 14px;
+  color: var(--apple-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .grid-2col, .grid-3col, .choice-group, .check-list-grid, .reaction-toggle-group, .remote-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .sheet-header, .sheet-body {
+    padding: 16px;
+  }
+}

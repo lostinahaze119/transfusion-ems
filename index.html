@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>新竹縣政府消防局 到院前緊急輸血評估與紀錄系統</title>
+  
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Signature Pad (Local fallback first, then CDN) -->
+  <script src="signature-pad.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+  
+  <!-- html2pdf Bundle (Includes jsPDF and html2canvas, aligned with Nalbuphine) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="main-app-shell">
+  <!-- Top App Navigation -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-zone">
+        <div class="brand-icon">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+        <div class="brand-text">
+          <h1>新竹縣政府消防局 到院前緊急輸血系統</h1>
+          <p>Prehospital Emergency Blood Transfusion & Remote Authorization</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <span class="live-badge" id="gas-conn-badge"><i class="fa-solid fa-circle-nodes"></i> 五表自動連動</span>
+        <button id="btn-open-gas-settings" class="btn btn-ghost btn-sm" title="設定 Google Apps Script 遠端簽核網址">
+          <i class="fa-solid fa-gear"></i> 雲端設定
+        </button>
+        <button id="btn-load-sample" class="btn btn-outline" title="載入實務演練情境資料">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 載入範例
+        </button>
+        <button id="btn-export-all-pdf" class="btn btn-outline" title="下載全套5份正式A4醫療PDF">
+          <i class="fa-solid fa-file-pdf"></i> 匯出全套 PDF
+        </button>
+        <button id="btn-submit-cloud" class="btn btn-primary" title="儲存表單紀錄與全套 PDF 至 Google 雲端硬碟">
+          <i class="fa-solid fa-cloud-arrow-up"></i> 上傳雲端歸檔
+        </button>
+        <button id="btn-reset-data" class="btn btn-ghost" title="清空全部表單重新填寫">
+          <i class="fa-solid fa-rotate-left"></i> 重設
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Shared Case Information Bar (Auto-synced across all 4 forms) -->
+  <section class="case-summary-bar">
+    <div class="container">
+      <div class="case-grid">
+        <div class="form-group">
+          <label><i class="fa-solid fa-hashtag"></i> 119 救護紀錄表單號</label>
+          <input type="text" id="shared-case-id" class="form-control" placeholder="例：115-EMS-0918" data-shared="caseId">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> 病患姓名</label>
+          <input type="text" id="shared-patient-name" class="form-control" placeholder="例：王小明 / 無名氏" data-shared="patientName">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-venus-mars"></i> 性別 / 年齡</label>
+          <div style="display:flex; gap:0.4rem;">
+            <select id="shared-gender" class="form-control" style="width:75px;" data-shared="gender">
+              <option value="男">男</option>
+              <option value="女">女</option>
+              <option value="不詳">不詳</option>
+            </select>
+            <input type="number" id="shared-age" class="form-control" placeholder="歲" style="flex:1;" data-shared="age">
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-id-card"></i> 身分證字號</label>
+          <input type="text" id="shared-patient-id" class="form-control" placeholder="身分證號 / 護照號" data-shared="patientId">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-truck-medical"></i> 出勤分隊 / 載具</label>
+          <input type="text" id="shared-unit" class="form-control" placeholder="例：光明分隊 / 公務車" data-shared="unit">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-hospital"></i> 供血責任醫院</label>
+          <input type="text" id="shared-source-hospital" class="form-control" placeholder="供血醫院名稱" data-shared="sourceHospital">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-user-nurse"></i> 出勤 EMT-P / 領血人員</label>
+          <input type="text" id="shared-paramedics" class="form-control" placeholder="例：蔣為理 / 陳高級" data-shared="paramedics">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-hospital-user"></i> 受血責任醫院</label>
+          <input type="text" id="shared-target-hospital" class="form-control" placeholder="受血醫院名稱" data-shared="targetHospital">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-user-doctor"></i> 線上醫療指導醫師</label>
+          <input type="text" id="shared-md-doctor" class="form-control" placeholder="指導醫師姓名" data-shared="mdDoctor">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Container -->
+  <main class="container main-content">
+    
+    <!-- Tab Navigation -->
+    <nav class="tabs-nav" role="tablist">
+      <button class="tab-btn" data-tab="tab-equipment" role="tab">
+        <i class="fa-solid fa-boxes-packing"></i> 【附表 1】器材點交表
+      </button>
+      <button class="tab-btn active" data-tab="tab-consent" role="tab">
+        <i class="fa-solid fa-file-signature"></i> 【附表 2】輸血知情同意書
+      </button>
+      <button class="tab-btn" data-tab="tab-record" role="tab">
+        <i class="fa-solid fa-heart-pulse"></i> 【附表 3】緊急輸血紀錄表
+      </button>
+      <button class="tab-btn" data-tab="tab-reaction" role="tab">
+        <i class="fa-solid fa-triangle-exclamation"></i> 【附表 4】輸血反應通知單
+      </button>
+      <button class="tab-btn" data-tab="tab-pickup" role="tab">
+        <i class="fa-solid fa-receipt"></i> 【附表 5】緊急輸血領血單
+      </button>
+    </nav>
+
+    <!-- TAB 1: 附表 2 輸血知情同意書 -->
+    <section id="tab-consent" class="tab-pane active" role="tabpanel">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <span class="badge-code">附表 2</span>
+            <h2>新竹縣政府消防局 到院前緊急輸血知情同意書</h2>
+            <p class="sheet-subtitle">Prehospital Emergency Blood Transfusion Informed Consent</p>
+          </div>
+          <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-consent">
+            <i class="fa-solid fa-print"></i> 匯出本表 PDF
+          </button>
+        </div>
+
+        <form id="form-consent" class="sheet-body">
+          <!-- 法源與適應說明 -->
+          <div class="info-alert">
+            <p><strong>說明：</strong>傷患因外傷大量出血導致休克及生命危急，到院前即時輸注「O 型 Rh 陽性減白紅血球濃厚液 E 陰性、c 陰性（O+ LPR E(-)c(-)）」，可迅速補充血容量並維持組織氧合，降低死亡率。目前除生理食鹽水可暫時擴充血容外，無足以完全取代輸血攜氧之替代方案。</p>
+          </div>
+
+          <!-- 意願選擇控制 -->
+          <div class="section-box">
+            <h3 class="section-title"><i class="fa-solid fa-square-check"></i> 意願選擇 (請點選適合之簽署類型)</h3>
+            <div class="choice-group">
+              <label class="choice-radio">
+                <input type="radio" name="consentType" value="patient" id="consent-patient" checked>
+                <span class="radio-custom"></span>
+                <span class="choice-text"><strong>本人同意</strong> (意識清楚且能自主表達簽名者)</span>
+              </label>
+              <label class="choice-radio">
+                <input type="radio" name="consentType" value="proxy" id="consent-proxy">
+                <span class="radio-custom"></span>
+                <span class="choice-text"><strong>家屬 / 關係人代簽</strong> (病患無法親簽，由隨行家屬或法定代理人簽名)</span>
+              </label>
+              <label class="choice-radio">
+                <input type="radio" name="consentType" value="emergency" id="consent-emergency">
+                <span class="radio-custom"></span>
+                <span class="choice-text"><strong>危急重大無法簽署</strong> (意識不清無行為能力且現場無家屬，依醫療法先予急救處置)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 簽署區域：本人簽名 -->
+          <div id="box-sig-patient" class="sig-section-box">
+            <h4 class="sub-title"><i class="fa-solid fa-pen-nib"></i> 本人親簽欄</h4>
+            <div class="grid-2col">
+              <div class="form-group">
+                <label>本人姓名：</label>
+                <input type="text" id="consent-p-name" class="form-control" data-sync="patientName" placeholder="病患姓名">
+              </div>
+              <div class="form-group">
+                <label>身分證統一編號：</label>
+                <input type="text" id="consent-p-id" class="form-control" data-sync="patientId" placeholder="身分證號">
+              </div>
+            </div>
+            <div class="sig-slot-wrap">
+              <label>本人親筆簽名：</label>
+              <div class="sig-block" data-sig-id="sig-consent-patient">
+                <div class="sig-placeholder">
+                  <i class="fa-solid fa-signature"></i>
+                  <span>點擊此處開啟簽名板 (本人親簽)</span>
+                </div>
+              </div>
+              <input type="hidden" id="sig-consent-patient-val" name="sig_consent_patient">
+            </div>
+          </div>
+
+          <!-- 簽署區域：家屬/關係人代簽 -->
+          <div id="box-sig-proxy" class="sig-section-box is-disabled">
+            <h4 class="sub-title"><i class="fa-solid fa-user-group"></i> 家屬 / 法定代理人 / 關係人代簽欄</h4>
+            <div class="grid-3col">
+              <div class="form-group">
+                <label>立同意書人姓名：</label>
+                <input type="text" id="proxy-name" class="form-control" placeholder="家屬姓名">
+              </div>
+              <div class="form-group">
+                <label>與病患關係：</label>
+                <input type="text" id="proxy-relation" class="form-control" placeholder="例：配偶、父母、子女">
+              </div>
+              <div class="form-group">
+                <label>身分證號 / 電話：</label>
+                <input type="text" id="proxy-id" class="form-control" placeholder="聯絡電話或身分證號">
+              </div>
+            </div>
+            <div class="sig-slot-wrap">
+              <label>家屬/關係人簽名：</label>
+              <div class="sig-block" data-sig-id="sig-consent-proxy">
+                <div class="sig-placeholder">
+                  <i class="fa-solid fa-signature"></i>
+                  <span>點擊此處開啟簽名板 (家屬代簽)</span>
+                </div>
+              </div>
+              <input type="hidden" id="sig-consent-proxy-val" name="sig_consent_proxy">
+            </div>
+          </div>
+
+          <!-- 危急個案補簽控制區 (當選擇危急重大無法簽署時顯示) -->
+          <div id="box-emergency-postpone" class="emergency-notice-box" style="display:none;">
+            <div class="notice-header">
+              <i class="fa-solid fa-shield-heart"></i>
+              <strong>危急情況急救註記：</strong>
+            </div>
+            <p>傷患意識不清且無家屬在場，生命瀕危確有緊急輸血適應症，依《醫療法》第 60 條緊急救治規定由線上醫療指導醫師下達醫囑先予實施輸血搶救；到院後由消防局向家屬補簽保存於救護科（院內後續輸血另簽醫院版本）。</p>
+            
+            <div class="postpone-toggle">
+              <label class="switch-checkbox">
+                <input type="checkbox" id="chk-postpone-sign">
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-label"><strong>☑ 抵達受血責任醫院後，由本人或家屬補行完成知情同意簽署</strong></span>
+            </div>
+          </div>
+
+          <!-- 救護員/見證說明簽認 -->
+          <div class="sig-section-box">
+            <h4 class="sub-title"><i class="fa-solid fa-user-shield"></i> 救護技術員 (EMT-P) 說明與見證簽認</h4>
+            <div class="grid-2col">
+              <div class="form-group">
+                <label>救護技術員姓名：</label>
+                <input type="text" id="consent-tp-name" class="form-control" data-sync="paramedics" placeholder="救護員姓名">
+              </div>
+              <div class="form-group">
+                <label>說明簽署時間：</label>
+                <input type="datetime-local" id="consent-time" class="form-control">
+              </div>
+            </div>
+            <div class="sig-slot-wrap">
+              <label>救護員簽名：</label>
+              <div class="sig-block" data-sig-id="sig-consent-tp">
+                <div class="sig-placeholder">
+                  <i class="fa-solid fa-signature"></i>
+                  <span>點擊此處開啟簽名板 (救護員簽署)</span>
+                </div>
+              </div>
+              <input type="hidden" id="sig-consent-tp-val" name="sig_consent_tp">
+            </div>
+          </div>
+
+          <!-- 線上醫療指導醫師 遠端簽名授權區 -->
+          <div class="remote-sign-card">
+            <div class="remote-header">
+              <div>
+                <h4 class="sub-title" style="margin-bottom:2px;"><i class="fa-solid fa-user-doctor"></i> 線上醫療指導醫師 遠端授權簽名</h4>
+                <span style="font-size:12px; color:#6E6E73;" id="md-remote-signed-time">可產生一次性連結傳送給指導醫師於手機／LINE 遠端親簽，完成後自動回填</span>
+              </div>
+              <span id="md-remote-status-badge" class="remote-badge badge-idle">待授權</span>
+            </div>
+
+            <div class="grid-2col" style="align-items: start;">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="form-group">
+                  <label>線上醫療指導醫師姓名：</label>
+                  <input type="text" id="consent-md-name" class="form-control" data-sync="mdDoctor" placeholder="自動同步頂部指導醫師欄位">
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btn-create-md-link" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-link"></i> 產生線上醫導遠端簽名連結
+                  </button>
+                  <button type="button" id="btn-poll-md-status" class="btn btn-outline btn-sm" style="display:none;">
+                    <i class="fa-solid fa-arrows-rotate"></i> 立即查詢簽署狀態
+                  </button>
+                  <button type="button" id="btn-void-md-link" class="btn btn-warning btn-sm" style="display:none;">
+                    <i class="fa-solid fa-unlock"></i> 解除鎖定並作廢重簽
+                  </button>
+                </div>
+
+                <div id="md-remote-link-box" class="remote-link-box" style="display:none;">
+                  <div style="font-size:12px; font-weight:600; color:#1D1D1F;">專屬一次性遠端簽名連結（24 小時內有效）：</div>
+                  <div class="remote-link-row">
+                    <input type="text" id="md-remote-link-url" class="form-control" readonly style="flex:1; font-size:12px;">
+                    <button type="button" id="btn-copy-md-link" class="btn btn-outline btn-sm">
+                      <i class="fa-regular fa-copy"></i> 複製
+                    </button>
+                    <button type="button" id="btn-line-md-link" class="btn btn-line btn-sm">
+                      <i class="fa-brands fa-line"></i> LINE 傳送
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>線上醫療指導醫師親筆簽名（遠端回填／或現場簽署）：</label>
+                <div class="sig-block" data-sig-id="sig-consent-md">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>等待遠端回填，或點擊現場簽署</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-consent-md-val" name="sig_consent_md">
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: 附表 3 緊急輸血紀錄表 -->
+    <section id="tab-record" class="tab-pane" role="tabpanel">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <span class="badge-code">附表 3</span>
+            <h2>新竹縣政府消防局 到院前緊急輸血傷患治療紀錄表</h2>
+            <p class="sheet-subtitle">本表一式二聯：上聯／病歷聯夾入受血醫院急診病歷，下聯／隊部聯由醫療組存查</p>
+          </div>
+          <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-record">
+            <i class="fa-solid fa-print"></i> 匯出本表 PDF
+          </button>
+        </div>
+
+        <form id="form-record" class="sheet-body">
+          
+          <!-- 一、外傷機轉與啟動指標 (純勾選符不符合，無細項，無即時換算計算器，SI 平級下移) -->
+          <div class="section-box">
+            <h3 class="section-title"><i class="fa-solid fa-stethoscope"></i> 一、外傷機轉與啟動指標評估</h3>
+            
+            <!-- 外傷機轉 (原版 DOCX Table 6) -->
+            <div style="margin-bottom: 12px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--slate-700); margin-bottom: 6px;">外傷機轉：</div>
+              <div class="indication-group" style="margin-bottom: 0;">
+                <label class="check-inline">
+                  <input type="checkbox" id="mech-pinned">
+                  <span>車禍夾困</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="mech-penetrating">
+                  <span>穿透性創傷</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="mech-amputation">
+                  <span>大肢體截肢（膝關節以上或兩處手腕或腳踝以上截肢）</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="mech-pelvis">
+                  <span>骨盆骨折</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="mech-crush">
+                  <span>壓砸傷</span>
+                </label>
+                <label class="check-inline" style="display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" id="mech-other">
+                  <span>其他：</span>
+                  <input type="text" id="mech-other-desc" class="table-input" style="width:140px; padding:2px 6px;" placeholder="機轉說明">
+                </label>
+              </div>
+            </div>
+
+            <!-- 啟動指標 (純勾選符不符合，無細項，SI ≧ 1.0 平級下移，不放標題加粗) -->
+            <div>
+              <div style="font-size: 13px; font-weight: 700; color: var(--slate-700); margin-bottom: 6px;">啟動指標：</div>
+              <div class="indication-group" style="margin-bottom: 0;">
+                <label class="check-inline">
+                  <input type="checkbox" id="ind-abc">
+                  <span>ABC 評分 ≧ 2</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="ind-crush-vas">
+                  <span>壓砸夾困 (NRS ＞ 7)</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="ind-si">
+                  <span>休克指數 (SI ≧ 1.0)</span>
+                </label>
+                <label class="check-inline">
+                  <input type="checkbox" id="ind-md-order">
+                  <span>醫導醫囑</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 二、輸血前雙重核血辨識 (無重要修訂、無閉環交接多餘字樣) -->
+          <div class="section-box">
+            <h3 class="section-title"><i class="fa-solid fa-clipboard-check"></i> 二、輸血前雙重核血辨識</h3>
+            
+            <div class="grid-2col mb-3">
+              <div class="form-group">
+                <label>核血執行模式：</label>
+                <select id="verify-mode" class="form-control">
+                  <option value="tp-tp">現場兩位 EMT-P 共同核對 (EMT-P + EMT-P)</option>
+                  <option value="tp-emt2">現場一位 EMT-P ＋ 具領血資格 EMT-2 共同核對</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>血品條碼編號：</label>
+                <input type="text" id="blood-bag-id" class="form-control font-bold" placeholder="條碼號碼" value="">
+              </div>
+            </div>
+
+            <!-- 5項核血確認勾選 -->
+            <div class="check-list-grid">
+              <label class="check-item">
+                <input type="checkbox" id="chk-v1" checked>
+                <span>1. 病患身分識別與救護案號正確核對 (姓名/手圈/身分證)</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-v2" checked>
+                <span>2. 血袋條碼編號與發血單及血庫標籤完全相符</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-v3" checked>
+                <span>3. 確認血品規格為 O 型 Rh 陽性減白紅血球濃厚液 E 陰性、c 陰性（O+ LPR E(-)c(-)）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-v4" checked>
+                <span>4. 檢查有效期限、外觀無異常變色、溶血、氣泡或凝塊（溫控 1℃～10℃）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-v5" checked>
+                <span>5. 輸血專用過濾導管與攜帶式血液加溫器（預熱 37℃）運作正常</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-v6" checked>
+                <span>6. 輸血前抽檢：紫頭管 3 ml (EDTA) 並貼附 6 欄標準化自黏標籤</span>
+              </label>
+            </div>
+
+            <!-- 雙人核血簽名 -->
+            <div class="grid-2col mt-3">
+              <div class="sig-slot-wrap">
+                <label>第一核血人簽名 (現場執行 TP)：</label>
+                <div class="sig-block" data-sig-id="sig-verify-tp1">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (第一核血人)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-verify-tp1-val" name="sig_verify_tp1">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>第二核血人簽名 (EMT-P 或具領血資格 EMT-2)：</label>
+                <div class="sig-block" data-sig-id="sig-verify-tp2">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (第二核血人)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-verify-tp2-val" name="sig_verify_tp2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 三、生命徵象監測 (DOCX Table 8 原版還原，預設空白，移除加料滴速加壓狀態) -->
+          <div class="section-box">
+            <h3 class="section-title"><i class="fa-solid fa-chart-line"></i> 三、輸血過程生命徵象監測</h3>
+            
+            <div class="table-responsive">
+              <table class="medical-table">
+                <thead>
+                  <tr>
+                    <th style="width: 140px;">監測階段</th>
+                    <th style="width: 85px;">時間</th>
+                    <th style="width: 105px;">血壓 (mmHg)</th>
+                    <th style="width: 85px;">心率 (bpm)</th>
+                    <th style="width: 70px;">呼吸</th>
+                    <th style="width: 70px;">SpO2</th>
+                    <th style="width: 75px;">體溫 (℃)</th>
+                    <th>輸血處置 / 加溫 / 加壓</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>輸血前基準值</strong></td>
+                    <td><input type="time" class="table-input" id="vit-t0-time" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-t0-bp" placeholder="SBP/DBP" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t0-hr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t0-rr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t0-spo2" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-t0-temp" value=""></td>
+                    <td>
+                      <label class="check-inline" style="margin-right:8px;"><input type="checkbox" id="proc-t0-iv"> 18G IV</label>
+                      <label class="check-inline" style="margin-right:8px;"><input type="checkbox" id="proc-t0-io"> 骨針 IO</label>
+                      <label class="check-inline"><input type="checkbox" id="proc-t0-warm"> 預熱 37℃</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>開始輸血 5分</strong></td>
+                    <td><input type="time" class="table-input" id="vit-t5-time" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-t5-bp" placeholder="SBP/DBP" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t5-hr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t5-rr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t5-spo2" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-t5-temp" value=""></td>
+                    <td>
+                      <label class="check-inline" style="margin-right:8px;"><input type="checkbox" id="proc-t5-bag"> 加壓袋輸注 (&lt;300mmHg)</label>
+                      <label class="check-inline"><input type="checkbox" id="proc-t5-blanket"> 保暖</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>開始輸血 15分</strong></td>
+                    <td><input type="time" class="table-input" id="vit-t15-time" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-t15-bp" placeholder="SBP/DBP" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t15-hr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t15-rr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-t15-spo2" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-t15-temp" value=""></td>
+                    <td>
+                      <label class="check-inline" style="margin-right:8px;"><input type="checkbox" id="proc-t15-eval"> 評估輸血反應</label>
+                      <label class="check-inline"><input type="checkbox" id="proc-t15-cont"> 無異常持續輸注</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>抵達責任急診</strong></td>
+                    <td><input type="time" class="table-input" id="vit-tarr-time" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-tarr-bp" placeholder="SBP/DBP" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-tarr-hr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-tarr-rr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-tarr-spo2" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-tarr-temp" value=""></td>
+                    <td>
+                      <label class="check-inline" style="margin-right:8px;"><input type="checkbox" id="proc-tarr-fin"> 第___袋輸畢</label>
+                      <label class="check-inline"><input type="checkbox" id="proc-tarr-change"> 換第___袋</label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>急診交接後</strong></td>
+                    <td><input type="time" class="table-input" id="vit-thandoff-time" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-thandoff-bp" placeholder="SBP/DBP" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-thandoff-hr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-thandoff-rr" value=""></td>
+                    <td><input type="number" class="table-input" id="vit-thandoff-spo2" value=""></td>
+                    <td><input type="text" class="table-input" id="vit-thandoff-temp" value=""></td>
+                    <td>
+                      <label class="check-inline" style="margin-right:8px;"><input type="checkbox" id="proc-thandoff-bed"> 完成床邊交接</label>
+                      <label class="check-inline"><input type="checkbox" id="proc-thandoff-rec"> 移交治療紀錄表</label>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-3col mt-3">
+              <div class="form-group">
+                <label>開始輸血時間：</label>
+                <input type="time" id="trans-start-time" class="form-control" value="">
+              </div>
+              <div class="form-group">
+                <label>完成/暫停時間：</label>
+                <input type="time" id="trans-end-time" class="form-control" value="">
+              </div>
+              <div class="form-group">
+                <label>在途輸注總量 (mL)：</label>
+                <input type="number" id="trans-total-volume" class="form-control" placeholder="例如：250" value="">
+              </div>
+            </div>
+          </div>
+
+          <!-- 四、受血醫院急診端交接與血品歸墊簽收 -->
+          <div class="section-box">
+            <h3 class="section-title"><i class="fa-solid fa-handshake"></i> 四、受血醫院急診端交接與未輸用血品歸墊簽收</h3>
+            <div class="grid-2col mb-3" style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <label class="check-inline" style="display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="untrans-return-chk" checked>
+                <span>溫控合格送交受血醫院驗收歸墊：</span>
+                <input type="number" id="untrans-return-qty" class="table-input" style="width:55px; padding:2px 6px;" placeholder="0"> 單位
+              </label>
+              <label class="check-inline" style="display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="untrans-discard-chk">
+                <span>院前非醫院端疏失報廢，消防局憑單據核銷：</span>
+                <input type="number" id="untrans-discard-qty" class="table-input" style="width:55px; padding:2px 6px;" placeholder="0"> 單位
+              </label>
+            </div>
+            <div class="grid-2col">
+              <div class="sig-slot-wrap">
+                <label>移交救護技術員 (EMT-P) 簽名：</label>
+                <div class="sig-block" data-sig-id="sig-handover-tp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (移交救護員)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-handover-tp-val" name="sig_handover_tp">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>受血醫院急診交接醫護簽章：</label>
+                <div class="sig-block" data-sig-id="sig-handover-hosp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (醫院端簽收)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-handover-hosp-val" name="sig_handover_hosp">
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: 附表 1 器材點交表 -->
+    <section id="tab-equipment" class="tab-pane" role="tabpanel">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <span class="badge-code">附表 1</span>
+            <h2>新竹縣政府消防局 到院前輸血器材領用及繳回點交表</h2>
+            <p class="sheet-subtitle">Blood Cooler & Equipment Custody & Handover Checklist</p>
+          </div>
+          <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-equipment">
+            <i class="fa-solid fa-print"></i> 匯出本表 PDF
+          </button>
+        </div>
+
+        <form id="form-equipment" class="sheet-body">
+          
+          <!-- 器材點交控制狀態列 -->
+          <div class="equip-control-bar">
+            <div class="status-indicator">
+              <span>目前器材點交狀態：</span>
+              <span id="equip-status-badge" class="badge-status status-editing">出勤前點收編輯中 (未鎖定)</span>
+            </div>
+            <div class="action-buttons">
+              <button type="button" id="btn-add-equip-item" class="btn btn-sm btn-secondary">
+                <i class="fa-solid fa-plus"></i> 新增器材品項
+              </button>
+              <button type="button" id="btn-unlock-modify" class="btn btn-sm btn-warning" style="display:none;">
+                <i class="fa-solid fa-lock-open"></i> 申請修正開啟鎖定 (需雙方同意)
+              </button>
+            </div>
+          </div>
+
+          <!-- 器材清單動態表格 -->
+          <div class="table-responsive">
+            <table class="medical-table equip-table" id="equip-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">項次</th>
+                  <th style="width: 250px;">器材品項名稱</th>
+                  <th style="width: 150px;">規格 / 型號</th>
+                  <th style="width: 85px;">領用數量</th>
+                  <th style="width: 85px;">返還數量</th>
+                  <th>狀態 / 修正備註說明</th>
+                  <th style="width: 60px;" class="col-action">操作</th>
+                </tr>
+              </thead>
+              <tbody id="equipTableBody">
+                <!-- 動態注入品項列 -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 領用雙方簽章 (簽名後自動鎖定器材內容) -->
+          <div class="section-box mt-3" id="box-borrow-signatures">
+            <h3 class="section-title"><i class="fa-solid fa-box-check"></i> 出勤領用點交簽認 (領用簽名完成後自動鎖定內容)</h3>
+            <div class="grid-2col">
+              <div class="sig-slot-wrap">
+                <label>領用出勤救護技術員 (EMT-P) 簽名：</label>
+                <div class="sig-block" data-sig-id="sig-equip-borrow-tp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (救護員領用)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-equip-borrow-tp-val" name="sig_equip_borrow_tp">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>供血醫院發放人（血庫 / 急診）簽名：</label>
+                <div class="sig-block" data-sig-id="sig-equip-borrow-hosp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (醫院血庫點交)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-equip-borrow-hosp-val" name="sig_equip_borrow_hosp">
+              </div>
+            </div>
+          </div>
+
+          <!-- 返還繳回雙方簽章 -->
+          <div class="section-box mt-3" id="box-return-signatures">
+            <h3 class="section-title"><i class="fa-solid fa-rotate-left"></i> 任務結束返還點收簽認 (確認無誤繳回結案)</h3>
+            <div class="grid-2col">
+              <div class="sig-slot-wrap">
+                <label>返還救護技術員 (EMT-P) 簽名：</label>
+                <div class="sig-block" data-sig-id="sig-equip-return-tp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (救護員返還)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-equip-return-tp-val" name="sig_equip_return_tp">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>受血醫院驗收人（急診 / 血庫）簽名：</label>
+                <div class="sig-block" data-sig-id="sig-equip-return-hosp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (醫院點收人)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-equip-return-hosp-val" name="sig_equip_return_hosp">
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: 附表 4 輸血反應通知單 -->
+    <section id="tab-reaction" class="tab-pane" role="tabpanel">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <span class="badge-code">附表 4</span>
+            <h2>新竹縣政府消防局 到院前輸血反應通知單</h2>
+            <p class="sheet-subtitle">本單於輸血中或輸血後出現不良反應時填寫；血袋、紫頭管檢體與本表一併送交受血醫院血庫調查</p>
+          </div>
+          <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-reaction">
+            <i class="fa-solid fa-print"></i> 匯出本表 PDF
+          </button>
+        </div>
+
+        <form id="form-reaction" class="sheet-body">
+          
+          <!-- 發生不良反應開關 -->
+          <div class="reaction-status-box">
+            <div class="reaction-toggle-group">
+              <label class="choice-radio">
+                <input type="radio" name="reactionOccurred" value="no" id="react-no" checked>
+                <span class="radio-custom"></span>
+                <span class="choice-text"><i class="fa-solid fa-circle-check text-success"></i> <strong>輸血過程順利，無明顯不良反應 (常規備查)</strong></span>
+              </label>
+              <label class="choice-radio">
+                <input type="radio" name="reactionOccurred" value="yes" id="react-yes">
+                <span class="radio-custom"></span>
+                <span class="choice-text"><i class="fa-solid fa-circle-exclamation text-danger"></i> <strong>疑似出現不良反應 (啟動緊急處置與通報)</strong></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 不良反應臨床表徵勾選 -->
+          <div id="box-reaction-details" class="section-box is-disabled">
+            <h3 class="section-title"><i class="fa-solid fa-biohazard"></i> 一、不良反應臨床徵候評估</h3>
+            <div class="grid-3col">
+              <label class="check-item"><input type="checkbox" id="react-sym-1"> <span>寒顫、發抖、體溫驟升 (>1℃)</span></label>
+              <label class="check-item"><input type="checkbox" id="react-sym-2"> <span>急性蕁麻疹、皮膚搔癢、紅疹</span></label>
+              <label class="check-item"><input type="checkbox" id="react-sym-3"> <span>呼吸困難、喘鳴 (Wheezing)、喘</span></label>
+              <label class="check-item"><input type="checkbox" id="react-sym-4"> <span>嚴重低血壓、突發性休克</span></label>
+              <label class="check-item"><input type="checkbox" id="react-sym-5"> <span>胸悶、背部或腰部劇烈劇痛</span></label>
+              <label class="check-item"><input type="checkbox" id="react-sym-6"> <span>血尿、注射局部血管疼痛</span></label>
+            </div>
+
+            <div class="grid-2col mt-3">
+              <div class="form-group">
+                <label>不良反應發生時間：</label>
+                <input type="time" id="reaction-time" class="form-control" value="">
+              </div>
+              <div class="form-group">
+                <label>發生時已輸注量：</label>
+                <input type="text" id="reaction-injected-vol" class="form-control" placeholder="例如：80 mL" value="">
+              </div>
+            </div>
+          </div>
+
+          <!-- 現場急救處置措施紀錄 (特別重要：條列式步驟 123... 粗體顯眼) -->
+          <div class="protocol-action-box">
+            <div class="protocol-header">
+              <i class="fa-solid fa-kit-medical"></i>
+              <h3>現場急救處置措施紀錄 (重要緊急醫療處置SOP)</h3>
+            </div>
+            <div class="protocol-body">
+              <div class="step-card">
+                <div class="step-badge">步驟 1</div>
+                <div class="step-content">
+                  <div class="step-title"><strong>立即停止輸血，關閉輸血閥門並更換全新輸液管路</strong></div>
+                  <div class="step-desc">拔除血袋導管連接，嚴禁將管路殘留血品沖入體內；立即換上全新輸液套管，以 <strong>0.9% Normal Saline 緩慢滴注</strong>維持靜脈通路暢通。</div>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-badge">步驟 2</div>
+                <div class="step-content">
+                  <div class="step-title"><strong>即刻無線電/電話通報線上醫療指導醫師 (Medical Direction)</strong></div>
+                  <div class="step-desc">回報病患目前生命徵象、臨床過敏或溶血徵候，明確取得後續急救抗過敏或升壓藥物之口頭醫囑指令。</div>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-badge">步驟 3</div>
+                <div class="step-content">
+                  <div class="step-title"><strong>依醫囑給予院前自備急救藥物</strong></div>
+                  <div class="step-desc">嚴重過敏休克給予 <strong>Epinephrine (1:1000) 0.3~0.5 mg IM</strong>；蕁麻疹給予 <strong>Diphenhydramine 25~50 mg IV</strong> 配合 <strong>Dexamethasone 5~10 mg IV</strong>（液態安瓿抽取即推注）；發熱給予 <strong>Acetaminophen</strong>。</div>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-badge">步驟 4</div>
+                <div class="step-content">
+                  <div class="step-title"><strong>完整保留血袋、輸血耗材與加溫管路檢體封存</strong></div>
+                  <div class="step-desc">連同剩餘血袋、過濾導管組、加溫耗材置入夾鏈防護袋密封，<strong>嚴禁丟棄</strong>，隨車送抵責任醫院急診室供血庫複驗調查。</div>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-badge">步驟 5</div>
+                <div class="step-content">
+                  <div class="step-title"><strong>抵達醫院急診第一時間口頭與書面三方交班簽認</strong></div>
+                  <div class="step-desc">向急診主治醫師、護理師及血庫人員當面移交病患生命徵象演變、處置時間軸及血袋檢體，並完成不良反應三方簽章。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 三方簽章欄位 -->
+          <div class="section-box mt-3">
+            <h3 class="section-title"><i class="fa-solid fa-signature"></i> 三、通報簽認欄</h3>
+            <div class="grid-3col">
+              <div class="sig-slot-wrap">
+                <label>救護技術員 (EMT-P) 簽名：</label>
+                <div class="sig-block" data-sig-id="sig-react-tp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (救護員)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-react-tp-val" name="sig_react_tp">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>線上指導醫師 (簽署或備查)：</label>
+                <div class="sig-block" data-sig-id="sig-react-md">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (指導醫師)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-react-md-val" name="sig_react_md">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>受血醫院急診 / 血庫收案人簽名：</label>
+                <div class="sig-block" data-sig-id="sig-react-hosp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (受血醫院簽收)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-react-hosp-val" name="sig_react_hosp">
+              </div>
+            </div>
+
+            <!-- 線上醫療指導醫師 輸血反應遠端簽核區 -->
+            <div class="remote-sign-card mt-3">
+              <div class="remote-header">
+                <div>
+                  <h4 class="sub-title" style="margin-bottom:2px;"><i class="fa-solid fa-user-doctor"></i> 線上醫療指導醫師 輸血反應遠端簽核</h4>
+                  <span style="font-size:12px; color:#6E6E73;" id="react-remote-signed-time">可產生一次性連結傳送給指導醫師遠端確認處置與用藥醫囑，完成後自動回填上方醫師簽名欄</span>
+                </div>
+                <span id="react-remote-status-badge" class="remote-badge badge-idle">待授權（可現場親簽或產生遠端連結）</span>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btn-create-react-link" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-link"></i> 產生輸血反應遠端簽名連結
+                </button>
+                <button type="button" id="btn-poll-react-status" class="btn btn-outline btn-sm" style="display:none;">
+                  <i class="fa-solid fa-arrows-rotate"></i> 立即查詢簽署狀態
+                </button>
+                <button type="button" id="btn-void-react-link" class="btn btn-warning btn-sm" style="display:none;">
+                  <i class="fa-solid fa-unlock"></i> 解除鎖定並作廢重簽
+                </button>
+              </div>
+
+              <div id="react-remote-link-box" class="remote-link-box" style="display:none;">
+                <div style="font-size:12px; font-weight:600; color:#1D1D1F;">專屬一次性遠端簽名連結（24 小時內有效）：</div>
+                <div class="remote-link-row">
+                  <input type="text" id="react-remote-link-url" class="form-control" readonly style="flex:1; font-size:12px;">
+                  <button type="button" id="btn-copy-react-link" class="btn btn-outline btn-sm">
+                    <i class="fa-regular fa-copy"></i> 複製
+                  </button>
+                  <button type="button" id="btn-line-react-link" class="btn btn-line btn-sm">
+                    <i class="fa-brands fa-line"></i> LINE 傳送
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: 附表 5 到院前緊急輸血領血單（一式二聯） -->
+    <section id="tab-pickup" class="tab-pane" role="tabpanel">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <span class="badge-code">附表 5</span>
+            <h2>新竹縣政府消防局 到院前緊急輸血領血單（一式二聯）</h2>
+            <p class="sheet-subtitle">優先使用供血醫院自備領血單；若醫院無自備領血單時使用本單（上聯：供血醫院血庫留存聯｜下聯：傷病患／受血醫院交接聯）</p>
+          </div>
+          <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-pickup">
+            <i class="fa-solid fa-print"></i> 匯出本表 PDF
+          </button>
+        </div>
+
+        <form id="form-pickup" class="sheet-body">
+          <div class="info-alert">
+            <p><strong>血品規格：</strong>O 型 Rh 陽性減白紅血球濃厚液 E 陰性、c 陰性（O+ LPR E(-)c(-)），anti-E,c,Mia 抗體篩檢陰性（如適用），數量 <strong>2～4 單位</strong>。</p>
+          </div>
+
+          <div class="section-box">
+            <h3 class="section-title"><i class="fa-solid fa-barcode"></i> 一、領用數量與血袋條碼登錄</h3>
+            <div class="grid-3col mb-3">
+              <div class="form-group">
+                <label>領用數量（單位）：</label>
+                <input type="number" id="pickup-units" class="form-control" min="1" max="4" value="2">
+              </div>
+              <div class="form-group">
+                <label>領血出庫時間：</label>
+                <input type="time" id="pickup-out-time" class="form-control" value="">
+              </div>
+              <div class="form-group">
+                <label>受血醫院簽收時間：</label>
+                <input type="time" id="pickup-arr-time" class="form-control" value="">
+              </div>
+            </div>
+
+            <div class="grid-2col">
+              <div class="form-group">
+                <label>血袋號碼 ①（同步紀錄表）：</label>
+                <input type="text" id="pickup-bag-1" class="form-control font-bold" placeholder="Barcode ①">
+              </div>
+              <div class="form-group">
+                <label>血袋號碼 ②：</label>
+                <input type="text" id="pickup-bag-2" class="form-control" placeholder="Barcode ②">
+              </div>
+              <div class="form-group">
+                <label>血袋號碼 ③：</label>
+                <input type="text" id="pickup-bag-3" class="form-control" placeholder="Barcode ③">
+              </div>
+              <div class="form-group">
+                <label>血袋號碼 ④：</label>
+                <input type="text" id="pickup-bag-4" class="form-control" placeholder="Barcode ④">
+              </div>
+            </div>
+          </div>
+
+          <div class="section-box mt-3">
+            <h3 class="section-title"><i class="fa-solid fa-file-signature"></i> 二、供血出庫與受血交接簽章（一式二聯共用簽認）</h3>
+            <div class="grid-2col">
+              <div class="sig-slot-wrap">
+                <label>供血血庫醫檢師 / 發放人簽章：</label>
+                <div class="sig-block" data-sig-id="sig-pickup-bank">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (供血血庫發放)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-pickup-bank-val" name="sig_pickup_bank">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>出勤領血人員（EMT）簽章：</label>
+                <div class="sig-block" data-sig-id="sig-pickup-emt">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (領血人員)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-pickup-emt-val" name="sig_pickup_emt">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>受血醫院急診 / 血庫簽收人：</label>
+                <div class="sig-block" data-sig-id="sig-pickup-recv">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (受血醫院簽收)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-pickup-recv-val" name="sig_pickup_recv">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>隨車輸血 EMT-P 簽章：</label>
+                <div class="sig-block" data-sig-id="sig-pickup-tp">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>點擊簽署 (隨車輸血 EMT-P)</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-pickup-tp-val" name="sig_pickup_tp">
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+  </div><!-- /#main-app-shell -->
+
+  <!-- Remote Doctor Standalone View (當網址帶 ?signId=...&token=... 時啟動) -->
+  <div id="remote-signer-shell" style="display:none;">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <span class="badge-code" id="rs-badge">線上醫療指導遠端授權</span>
+          <h2 id="rs-title">新竹縣政府消防局 到院前緊急輸血同意授權</h2>
+          <p class="sheet-subtitle">請確認下列救護案件資訊後，於下方親筆簽署授權</p>
+        </div>
+      </div>
+
+      <div class="sheet-body">
+        <div id="remote-loading-box" style="text-align:center; padding:32px; color:#6E6E73;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size:24px; color:#0071E3;"></i>
+          <p style="margin-top:8px;">正在從雲端安全載入案件資料...</p>
+        </div>
+
+        <div id="remote-error-box" style="display:none; text-align:center; padding:28px;"></div>
+
+        <div id="remote-signer-content" style="display:none;">
+          <div class="section-box mb-3">
+            <h3 class="section-title"><i class="fa-solid fa-clipboard-list"></i> 救護案件唯讀摘要</h3>
+            <div class="remote-summary-grid">
+              <div><div class="rs-item-label">119 救護紀錄表單號</div><div class="rs-item-val" id="rs-case-no">--</div></div>
+              <div><div class="rs-item-label">出勤分隊／載具</div><div class="rs-item-val" id="rs-unit">--</div></div>
+              <div><div class="rs-item-label">傷病患資料</div><div class="rs-item-val" id="rs-patient">--</div></div>
+              <div><div class="rs-item-label">供血 → 受血責任醫院</div><div class="rs-item-val" id="rs-hospitals">--</div></div>
+              <div><div class="rs-item-label">現場說明 EMT-P</div><div class="rs-item-val" id="rs-emt">--</div></div>
+              <div><div class="rs-item-label" id="rs-extra-label">同意書簽署情境</div><div class="rs-item-val" id="rs-consent-type">--</div></div>
+            </div>
+          </div>
+
+          <div class="info-alert mb-3" id="rs-auth-alert">
+            <strong>授權處置說明：</strong>針對上述符合啟動指標之嚴重創傷大量出血傷患，同意於到院前緊急輸注 <strong>O 型 Rh 陽性減白紅血球濃厚液 E 陰性、c 陰性（O+ LPR E(-)c(-)）</strong>，並依《醫療法》第 60 條及線上醫療指導程序執行搶救。
+          </div>
+
+          <div class="section-box">
+            <div class="form-group mb-3">
+              <label>線上醫療指導醫師姓名：</label>
+              <input type="text" id="rs-md-name" class="form-control" placeholder="請確認或輸入醫師姓名">
+            </div>
+            <label style="font-size:12.5px; font-weight:600; color:#6E6E73; display:block; margin-bottom:6px;">
+              線上醫療指導醫師親筆簽名（支援手機手指／Apple Pencil 簽署）：
+            </label>
+            <div class="canvas-container" style="height: 240px;">
+              <canvas id="rs-sig-canvas"></canvas>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+              <button type="button" id="rs-btn-clear" class="btn btn-outline">
+                <i class="fa-solid fa-eraser"></i> 清除重寫
+              </button>
+              <button type="button" id="rs-btn-submit" class="btn btn-primary" style="flex:1;">
+                <i class="fa-solid fa-check"></i> 確認送出醫療指導簽核
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAS Cloud Settings Modal -->
+  <div id="gas-settings-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-cloud"></i> Google Apps Script 雲端簽核設定</h3>
+        <button type="button" id="btn-close-gas-settings" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="gap:12px;">
+        <p style="font-size:13px; color:#6E6E73; line-height:1.5;">
+          請將專案資料夾內 <code>gas_transfusion.gs</code> 部署為 Google 試算表網頁應用程式（執行身分：我；存取權限：所有人），並將產出的 <code>/exec</code> 網址貼入下方：
+        </p>
+        <div class="form-group">
+          <label>GAS Web App URL：</label>
+          <input type="url" id="gas-url-input" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-save-gas-settings" class="btn btn-primary">儲存連線設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Signature Modal (Full-screen mobile/tablet safe) -->
+  <div id="sig-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog fullscreen-sig">
+      <div class="modal-header">
+        <h3 id="modal-sig-title"><i class="fa-solid fa-signature"></i> 電子親筆簽名板</h3>
+        <button type="button" id="btn-modal-close" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="sig-hint"><i class="fa-solid fa-fingerprint"></i> 請在下方白色感應區內以手指、手寫筆或滑鼠進行親筆正楷簽署：</p>
+        <div class="canvas-container">
+          <canvas id="sig-canvas"></canvas>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-sig-clear" class="btn btn-ghost">
+          <i class="fa-solid fa-eraser"></i> 清除重寫
+        </button>
+        <button type="button" id="btn-sig-cancel" class="btn btn-outline">
+          取消
+        </button>
+        <button type="button" id="btn-sig-save" class="btn btn-primary">
+          <i class="fa-solid fa-check"></i> 確認並儲存簽名
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="pdf-generator.js?v=20261130_p5"></script>
+  <script src="remote-sign.js?v=20261130_p5"></script>
+  <script src="transfusion-app.js?v=20261130_p5"></script>
+</body>
+</html>
