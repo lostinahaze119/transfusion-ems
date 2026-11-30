@@ -4,30 +4,36 @@
    ========================================================================== */
 
 :root {
-  --apple-bg: #F5F5F7;
+  --apple-bg: #F5F6F7;
   --apple-card: #FFFFFF;
-  --apple-ink: #1D1D1F;
-  --apple-ink-secondary: #6E6E73;
-  --apple-ink-tertiary: #86868B;
-  --apple-border: rgba(0, 0, 0, 0.08);
-  --apple-border-strong: rgba(0, 0, 0, 0.14);
+  --apple-ink: #151C23;
+  --apple-ink-secondary: #42474C;
+  --apple-ink-tertiary: #72787D;
+  --apple-border: rgba(44, 62, 80, 0.09);
+  --apple-border-strong: rgba(44, 62, 80, 0.16);
 
-  --apple-blue: #0071E3;
-  --apple-blue-hover: #0077ED;
-  --apple-blue-subtle: #F0F7FF;
+  /* Morandi Slate Blue (主色) */
+  --apple-blue: #4A6B82;
+  --apple-blue-hover: #284A60;
+  --apple-blue-subtle: #EDF2F6;
 
-  --apple-crimson: #D70015;
-  --apple-crimson-subtle: #FFF2F2;
-  --apple-green: #16A34A;
-  --apple-green-subtle: #F0FDF4;
-  --apple-amber: #D97706;
-  --apple-amber-subtle: #FFFBEB;
+  /* Morandi Brick Crimson (醫療警示紅) */
+  --apple-crimson: #8B3E3E;
+  --apple-crimson-subtle: #F7EEEE;
+
+  /* Morandi Sage Green (安全/完成綠) */
+  --apple-green: #446452;
+  --apple-green-subtle: #EEF4F0;
+
+  /* Morandi Warm Amber (待處理/警告) */
+  --apple-amber: #B58448;
+  --apple-amber-subtle: #FAF3E8;
 
   --slate-400: #94A3B8;
-  --slate-700: #334155;
+  --slate-700: #2C3E50;
 
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 2px 12px rgba(21, 28, 35, 0.04), 0 1px 2px rgba(21, 28, 35, 0.03);
+  --shadow-hover: 0 8px 24px rgba(21, 28, 35, 0.06);
   --radius-lg: 18px;
   --radius-md: 12px;
   --radius-sm: 8px;
@@ -620,9 +626,9 @@ input[type="checkbox"] {
   border-radius: var(--radius-pill);
 }
 
-.badge-idle { background: #E2E8F0; color: #334155; }
-.badge-pending { background: #FEF3C7; color: #B45309; }
-.badge-signed { background: #DCFCE7; color: #15803D; }
+.badge-idle { background: #EDF2F6; color: #2C3E50; }
+.badge-pending { background: #FAF3E8; color: #B58448; }
+.badge-signed { background: #EEF4F0; color: #446452; }
 
 .remote-link-box {
   margin-top: 12px;
@@ -695,10 +701,10 @@ input[type="checkbox"] {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
 }
-.status-editing { background: #E0F2FE; color: #0369A1; }
-.status-locked { background: #FEF3C7; color: #B45309; }
-.status-modifying { background: #FCE7F3; color: #BE185D; }
-.status-completed { background: #DCFCE7; color: #15803D; }
+.status-editing { background: #EDF2F6; color: #284A60; }
+.status-locked { background: #FAF3E8; color: #B58448; }
+.status-modifying { background: #F7EEEE; color: #8B3E3E; }
+.status-completed { background: #EEF4F0; color: #446452; }
 
 /* 11. Reaction Protocol Steps */
 .reaction-status-box {
