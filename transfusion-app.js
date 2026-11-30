@@ -488,11 +488,105 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnResetData) {
     btnResetData.addEventListener('click', () => {
-      if (confirm('確定要清空目前填寫的所有資料嗎？')) {
+      if (confirm('確定要清空目前填寫的所有資料與暫存紀錄嗎？')) {
+        localStorage.removeItem('hsinchu_transfusion_draft_v1');
+        localStorage.removeItem('hsinchu_tx_pending_consent');
+        localStorage.removeItem('hsinchu_tx_pending_reaction');
         location.reload();
       }
     });
   }
+
+  // =========================================================================
+  // 8.5. 全表單自動暫存與還原引擎 (localStorage 防止誤刷遺失)
+  // =========================================================================
+  const DRAFT_STORAGE_KEY = 'hsinchu_transfusion_draft_v1';
+  const EXCLUDED_IDS = new Set(['gas-url-input', 'md-remote-link-url', 'react-remote-link-url', 'rs-md-name']);
+
+  function saveDraft() {
+    try {
+      const shell = document.getElementById('main-app-shell');
+      if (!shell) return;
+      const values = {};
+      const checks = {};
+      shell.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+        if (EXCLUDED_IDS.has(el.id)) return;
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          checks[el.id] = el.checked;
+        } else {
+          values[el.id] = el.value;
+        }
+      });
+      const activeTab = document.querySelector('.tab-btn.active')?.getAttribute('data-tab') || 'tab-consent';
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+        values,
+        checks,
+        equipItems,
+        equipState,
+        activeTab,
+        savedAt: Date.now()
+      }));
+    } catch (e) {
+      console.warn('[Draft Save Error]', e);
+    }
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft) return;
+
+      if (Array.isArray(draft.equipItems) && draft.equipItems.length > 0) {
+        equipItems = draft.equipItems;
+      }
+      if (draft.equipState) {
+        equipState = draft.equipState;
+      }
+
+      if (draft.checks) {
+        Object.entries(draft.checks).forEach(([id, checked]) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = !!checked;
+        });
+      }
+
+      if (draft.values) {
+        Object.entries(draft.values).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.value = val;
+          // 同步簽名預覽圖
+          if (id.endsWith('-val') && typeof val === 'string' && val.startsWith('data:image')) {
+            const slotId = id.slice(0, -4);
+            const sigBlock = document.querySelector(`.sig-block[data-sig-id="${slotId}"]`);
+            if (sigBlock) {
+              sigBlock.innerHTML = `<img src="${val}" alt="已簽名" style="max-height: 80px; width: auto; object-fit: contain;">`;
+            }
+          }
+        });
+      }
+
+      if (draft.activeTab) {
+        const targetBtn = document.querySelector(`.tab-btn[data-tab="${draft.activeTab}"]`);
+        if (targetBtn) targetBtn.click();
+      }
+    } catch (e) {
+      console.warn('[Draft Restore Error]', e);
+    }
+  }
+
+  const mainShell = document.getElementById('main-app-shell');
+  if (mainShell) {
+    mainShell.addEventListener('input', saveDraft);
+    mainShell.addEventListener('change', saveDraft);
+  }
+  document.getElementById('btn-sig-save')?.addEventListener('click', () => setTimeout(saveDraft, 50));
+  document.getElementById('btn-load-sample')?.addEventListener('click', () => setTimeout(saveDraft, 50));
+  document.getElementById('btn-add-equip-item')?.addEventListener('click', () => setTimeout(saveDraft, 50));
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTimeout(saveDraft, 50)));
+  window.saveTransfusionDraft = saveDraft;
 
   // =========================================================================
   // 9. PDF 匯出綁定 (單表匯出 & 全套匯出)
@@ -519,9 +613,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 初始化預設視圖
+  // 初始化預設視圖並還原暫存草稿
+  restoreDraft();
   updateConsentMode();
-  // calculateShockIndex();
   renderEquipmentTable();
   updateReactionView();
 

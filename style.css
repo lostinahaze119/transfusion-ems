@@ -53,6 +53,7 @@ body {
   color: var(--apple-ink);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
   padding-bottom: 48px;
 }
 
