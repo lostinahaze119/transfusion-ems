@@ -11,6 +11,7 @@
 
 (function () {
   const GAS_URL_KEY = 'hsinchu_transfusion_gas_url';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx7RrbjyD4SUDXCw2qGI6gZRMGMrKgsh1Pf6yBLpJpxlhMM-2IN5PVU-oS2n3IgXYsE/exec';
 
   const TARGETS = {
     consent: {
@@ -55,7 +56,7 @@
   const pollTimers = { consent: null, reaction: null };
 
   function getGasUrl() {
-    return (localStorage.getItem(GAS_URL_KEY) || '').trim();
+    return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
   }
 
   function setGasUrl(url) {
