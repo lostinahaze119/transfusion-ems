@@ -21,7 +21,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css?v=20261201_morandi">
+  <link rel="stylesheet" href="style.css?v=20261201_p5c">
 </head>
 <body>
   <div id="main-app-shell">
@@ -39,14 +39,14 @@
       </div>
       
       <div class="header-actions">
-        <span class="live-badge" id="gas-conn-badge"><i class="fa-solid fa-circle-nodes"></i> 五表自動連動</span>
+        <span class="live-badge" id="gas-conn-badge"><i class="fa-solid fa-circle-nodes"></i> 四表自動連動</span>
         <button id="btn-open-gas-settings" class="btn btn-ghost btn-sm" title="設定 Google Apps Script 遠端簽核網址">
           <i class="fa-solid fa-gear"></i> 雲端設定
         </button>
         <button id="btn-load-sample" class="btn btn-outline" title="載入實務演練情境資料">
           <i class="fa-solid fa-wand-magic-sparkles"></i> 載入範例
         </button>
-        <button id="btn-export-all-pdf" class="btn btn-outline" title="下載全套5份正式A4醫療PDF">
+        <button id="btn-export-all-pdf" class="btn btn-outline" title="下載全套4份正式A4醫療PDF">
           <i class="fa-solid fa-file-pdf"></i> 匯出全套 PDF
         </button>
         <button id="btn-submit-cloud" class="btn btn-primary" title="儲存表單紀錄與全套 PDF 至 Google 雲端硬碟">
@@ -115,10 +115,10 @@
     
     <!-- Tab Navigation -->
     <nav class="tabs-nav" role="tablist">
-      <button class="tab-btn" data-tab="tab-equipment" role="tab">
-        <i class="fa-solid fa-boxes-packing"></i> 【附表 1】器材點交表
+      <button class="tab-btn active" data-tab="tab-pickup" role="tab">
+        <i class="fa-solid fa-receipt"></i> 【附表 1】緊急輸血領血單
       </button>
-      <button class="tab-btn active" data-tab="tab-consent" role="tab">
+      <button class="tab-btn" data-tab="tab-consent" role="tab">
         <i class="fa-solid fa-file-signature"></i> 【附表 2】輸血知情同意書
       </button>
       <button class="tab-btn" data-tab="tab-record" role="tab">
@@ -127,13 +127,10 @@
       <button class="tab-btn" data-tab="tab-reaction" role="tab">
         <i class="fa-solid fa-triangle-exclamation"></i> 【附表 4】輸血反應通知單
       </button>
-      <button class="tab-btn" data-tab="tab-pickup" role="tab">
-        <i class="fa-solid fa-receipt"></i> 【附表 5】緊急輸血領血單
-      </button>
     </nav>
 
     <!-- TAB 1: 附表 2 輸血知情同意書 -->
-    <section id="tab-consent" class="tab-pane active" role="tabpanel">
+    <section id="tab-consent" class="tab-pane" role="tabpanel">
       <div class="sheet-card">
         <div class="sheet-header">
           <div class="sheet-title-group">
@@ -626,118 +623,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: 附表 1 器材點交表 -->
-    <section id="tab-equipment" class="tab-pane" role="tabpanel">
-      <div class="sheet-card">
-        <div class="sheet-header">
-          <div class="sheet-title-group">
-            <span class="badge-code">附表 1</span>
-            <h2>新竹縣政府消防局 到院前輸血器材領用及繳回點交表</h2>
-            <p class="sheet-subtitle">Blood Cooler & Equipment Custody & Handover Checklist</p>
-          </div>
-          <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-equipment">
-            <i class="fa-solid fa-print"></i> 匯出本表 PDF
-          </button>
-        </div>
-
-        <form id="form-equipment" class="sheet-body">
-          
-          <!-- 器材點交控制狀態列 -->
-          <div class="equip-control-bar">
-            <div class="status-indicator">
-              <span>目前器材點交狀態：</span>
-              <span id="equip-status-badge" class="badge-status status-editing">出勤前點收編輯中 (未鎖定)</span>
-            </div>
-            <div class="action-buttons">
-              <button type="button" id="btn-add-equip-item" class="btn btn-sm btn-secondary">
-                <i class="fa-solid fa-plus"></i> 新增器材品項
-              </button>
-              <button type="button" id="btn-unlock-modify" class="btn btn-sm btn-warning" style="display:none;">
-                <i class="fa-solid fa-lock-open"></i> 申請修正開啟鎖定 (需雙方同意)
-              </button>
-            </div>
-          </div>
-
-          <!-- 器材清單動態表格 -->
-          <div class="table-responsive">
-            <table class="medical-table equip-table" id="equip-table">
-              <thead>
-                <tr>
-                  <th style="width: 50px;">項次</th>
-                  <th style="width: 250px;">器材品項名稱</th>
-                  <th style="width: 150px;">規格 / 型號</th>
-                  <th style="width: 85px;">領用數量</th>
-                  <th style="width: 85px;">返還數量</th>
-                  <th>狀態 / 修正備註說明</th>
-                  <th style="width: 60px;" class="col-action">操作</th>
-                </tr>
-              </thead>
-              <tbody id="equipTableBody">
-                <!-- 動態注入品項列 -->
-              </tbody>
-            </table>
-          </div>
-
-          <!-- 領用雙方簽章 (簽名後自動鎖定器材內容) -->
-          <div class="section-box mt-3" id="box-borrow-signatures">
-            <h3 class="section-title"><i class="fa-solid fa-box-check"></i> 出勤領用點交簽認 (領用簽名完成後自動鎖定內容)</h3>
-            <div class="grid-2col">
-              <div class="sig-slot-wrap">
-                <label>領用出勤救護技術員 (EMT-P) 簽名：</label>
-                <div class="sig-block" data-sig-id="sig-equip-borrow-tp">
-                  <div class="sig-placeholder">
-                    <i class="fa-solid fa-signature"></i>
-                    <span>點擊簽署 (救護員領用)</span>
-                  </div>
-                </div>
-                <input type="hidden" id="sig-equip-borrow-tp-val" name="sig_equip_borrow_tp">
-              </div>
-
-              <div class="sig-slot-wrap">
-                <label>供血醫院發放人（血庫 / 急診）簽名：</label>
-                <div class="sig-block" data-sig-id="sig-equip-borrow-hosp">
-                  <div class="sig-placeholder">
-                    <i class="fa-solid fa-signature"></i>
-                    <span>點擊簽署 (醫院血庫點交)</span>
-                  </div>
-                </div>
-                <input type="hidden" id="sig-equip-borrow-hosp-val" name="sig_equip_borrow_hosp">
-              </div>
-            </div>
-          </div>
-
-          <!-- 返還繳回雙方簽章 -->
-          <div class="section-box mt-3" id="box-return-signatures">
-            <h3 class="section-title"><i class="fa-solid fa-rotate-left"></i> 任務結束返還點收簽認 (確認無誤繳回結案)</h3>
-            <div class="grid-2col">
-              <div class="sig-slot-wrap">
-                <label>返還救護技術員 (EMT-P) 簽名：</label>
-                <div class="sig-block" data-sig-id="sig-equip-return-tp">
-                  <div class="sig-placeholder">
-                    <i class="fa-solid fa-signature"></i>
-                    <span>點擊簽署 (救護員返還)</span>
-                  </div>
-                </div>
-                <input type="hidden" id="sig-equip-return-tp-val" name="sig_equip_return_tp">
-              </div>
-
-              <div class="sig-slot-wrap">
-                <label>受血醫院驗收人（急診 / 血庫）簽名：</label>
-                <div class="sig-block" data-sig-id="sig-equip-return-hosp">
-                  <div class="sig-placeholder">
-                    <i class="fa-solid fa-signature"></i>
-                    <span>點擊簽署 (醫院點收人)</span>
-                  </div>
-                </div>
-                <input type="hidden" id="sig-equip-return-hosp-val" name="sig_equip_return_hosp">
-              </div>
-            </div>
-          </div>
-
-        </form>
-      </div>
-    </section>
-
     <!-- TAB 4: 附表 4 輸血反應通知單 -->
     <section id="tab-reaction" class="tab-pane" role="tabpanel">
       <div class="sheet-card">
@@ -922,12 +807,12 @@
       </div>
     </section>
 
-    <!-- TAB 5: 附表 5 到院前緊急輸血領血單（一式二聯） -->
-    <section id="tab-pickup" class="tab-pane" role="tabpanel">
+    <!-- TAB 5: 附表 1 到院前緊急輸血領血單（一式二聯） -->
+    <section id="tab-pickup" class="tab-pane active" role="tabpanel">
       <div class="sheet-card">
         <div class="sheet-header">
           <div class="sheet-title-group">
-            <span class="badge-code">附表 5</span>
+            <span class="badge-code">附表 1</span>
             <h2>新竹縣政府消防局 到院前緊急輸血領血單（一式二聯）</h2>
             <p class="sheet-subtitle">優先使用供血醫院自備領血單；若醫院無自備領血單時使用本單（上聯：供血醫院血庫留存聯｜下聯：傷病患／受血醫院交接聯）</p>
           </div>
@@ -1144,8 +1029,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="pdf-generator.js?v=20261201_p5b"></script>
-  <script src="remote-sign.js?v=20261201_p5b"></script>
-  <script src="transfusion-app.js?v=20261201_p5b"></script>
+  <script src="pdf-generator.js?v=20261201_p5c"></script>
+  <script src="remote-sign.js?v=20261201_p5c"></script>
+  <script src="transfusion-app.js?v=20261201_p5c"></script>
 </body>
 </html>

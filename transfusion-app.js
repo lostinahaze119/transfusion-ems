@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderEquipmentTable();
-    alert('實務演練情境範例資料已成功載入，五份表單已自動連動。');
+    alert('實務演練情境範例資料已成功載入，四份表單已自動連動。');
   }
 
   // 血袋號碼 1 雙向連動 (附表 3 <-> 附表 5)
@@ -517,7 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
           values[el.id] = el.value;
         }
       });
-      const activeTab = document.querySelector('.tab-btn.active')?.getAttribute('data-tab') || 'tab-consent';
+      const activeTab = document.querySelector('.tab-btn.active')?.getAttribute('data-tab') || 'tab-pickup';
       localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
         values,
         checks,

@@ -561,7 +561,7 @@ class TransfusionPdfGenerator {
   }
 
   // =========================================================================
-  // 5. 【附表 5】到院前緊急輸血領血單（一式二聯）(P5 定案版)
+  // 1. 【附表 1】到院前緊急輸血領血單（一式二聯）(P5 定案版)
   // =========================================================================
   static generatePickupHTML(data) {
     const mg = this.getMinguoDate(data.date);
@@ -571,7 +571,7 @@ class TransfusionPdfGenerator {
     const buildSlip = (copyTitle) => `
       <div style="margin-bottom: 4px;">
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
-          <span style="font-size: 9.5pt; font-weight: bold; color: #0F172A;">【附表 5】 新竹縣政府消防局到院前緊急輸血領血單（${copyTitle}）</span>
+          <span style="font-size: 9.5pt; font-weight: bold; color: #0F172A;">【附表 1】 新竹縣政府消防局到院前緊急輸血領血單（${copyTitle}）</span>
           <span style="font-size: 7.2pt; color: #475569;">優先使用供血醫院自備領血單；無自備時使用本單</span>
         </div>
         <table style="${tblStyle} font-size: 7.5pt; margin-bottom: 3px;">
@@ -619,7 +619,7 @@ class TransfusionPdfGenerator {
       <div class="pdf-page" style="${this.getBaseStyles()}">
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
           <span style="font-size: 8pt; color: #475569;">新竹縣政府消防局 到院前緊急救護作業流程標準表單</span>
-          <span style="font-size: 8.5pt; font-weight: bold; color: #0E7490;">【附表 5】</span>
+          <span style="font-size: 8.5pt; font-weight: bold; color: #0E7490;">【附表 1】</span>
         </div>
         ${buildSlip('供血醫院血庫留存聯')}
         <div style="text-align: center; font-size: 8pt; color: #64748B; margin: 10px 0; border-top: 1px dashed #94A3B8; line-height: 0.1em;">
@@ -670,11 +670,10 @@ class TransfusionPdfGenerator {
 
       if (formType === 'all') {
         const pages = [
-          { html: this.generateEquipmentHTML(formData), name: '附表1_器材點交表' },
+          { html: this.generatePickupHTML(formData), name: '附表1_緊急輸血領血單' },
           { html: this.generateConsentHTML(formData), name: '附表2_輸血知情同意書' },
           { html: this.generateRecordHTML(formData), name: '附表3_緊急輸血紀錄表' },
-          { html: this.generateReactionHTML(formData), name: '附表4_輸血反應通知單' },
-          { html: this.generatePickupHTML(formData), name: '附表5_緊急輸血領血單' }
+          { html: this.generateReactionHTML(formData), name: '附表4_輸血反應通知單' }
         ];
 
         let masterPdf = null;
@@ -717,21 +716,18 @@ class TransfusionPdfGenerator {
       } else {
         let htmlContent = '';
         let filename = '';
-        if (formType === 'consent') {
+        if (formType === 'pickup') {
+          htmlContent = this.generatePickupHTML(formData);
+          filename = `${hosp}_附表1_緊急輸血領血單_${caseNo}.pdf`;
+        } else if (formType === 'consent') {
           htmlContent = this.generateConsentHTML(formData);
           filename = `${hosp}_附表2_輸血知情同意書_${caseNo}.pdf`;
         } else if (formType === 'record') {
           htmlContent = this.generateRecordHTML(formData);
           filename = `${hosp}_附表3_緊急輸血紀錄表_${caseNo}.pdf`;
-        } else if (formType === 'equipment') {
-          htmlContent = this.generateEquipmentHTML(formData);
-          filename = `${hosp}_附表1_器材點交表_${caseNo}.pdf`;
         } else if (formType === 'reaction') {
           htmlContent = this.generateReactionHTML(formData);
           filename = `${hosp}_附表4_輸血反應通知單_${caseNo}.pdf`;
-        } else if (formType === 'pickup') {
-          htmlContent = this.generatePickupHTML(formData);
-          filename = `${hosp}_附表5_緊急輸血領血單_${caseNo}.pdf`;
         }
 
         const pageContainer = document.createElement('div');

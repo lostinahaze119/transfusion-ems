@@ -224,8 +224,8 @@ body {
 }
 
 .case-grid {
-  background: var(--apple-card);
-  border: 1px solid var(--apple-border);
+  background: linear-gradient(180deg, #F7F9FF 0%, #EDF2F6 100%);
+  border: 1px solid #DCE3EC;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: 18px 20px;
