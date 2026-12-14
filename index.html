@@ -807,14 +807,14 @@
       </div>
     </section>
 
-    <!-- TAB 5: 附表 1 到院前緊急輸血領血單（一式二聯） -->
+    <!-- TAB 5: 附表 1 到院前緊急輸血領血單（一式三聯） -->
     <section id="tab-pickup" class="tab-pane active" role="tabpanel">
       <div class="sheet-card">
         <div class="sheet-header">
           <div class="sheet-title-group">
             <span class="badge-code">附表 1</span>
-            <h2>新竹縣政府消防局 到院前緊急輸血領血單（一式二聯）</h2>
-            <p class="sheet-subtitle">優先使用供血醫院自備領血單；若醫院無自備領血單時使用本單（上聯：供血醫院血庫留存聯｜下聯：傷病患／受血醫院交接聯）</p>
+            <h2>新竹縣政府消防局 到院前緊急輸血領血單（一式三聯）</h2>
+            <p class="sheet-subtitle">優先使用供血醫院自備領血單；若醫院無自備領血單時使用本單（第一聯：供血醫院血庫留存聯｜第二聯：供血醫院急診留存聯［非必要／僅急診代領於檢傷區交接時留存］｜第三聯：傷病患／受血醫院交接聯）</p>
           </div>
           <button class="btn btn-outline btn-sm btn-print-sheet" data-target="form-pickup">
             <i class="fa-solid fa-print"></i> 匯出本表 PDF
@@ -828,14 +828,18 @@
 
           <div class="section-box">
             <h3 class="section-title"><i class="fa-solid fa-barcode"></i> 一、領用數量與血袋條碼登錄</h3>
-            <div class="grid-3col mb-3">
+            <div class="grid-2col mb-3">
               <div class="form-group">
                 <label>領用數量（單位）：</label>
                 <input type="number" id="pickup-units" class="form-control" min="1" max="4" value="2">
               </div>
               <div class="form-group">
-                <label>領血出庫時間：</label>
+                <label>血庫出庫時間：</label>
                 <input type="time" id="pickup-out-time" class="form-control" value="">
+              </div>
+              <div class="form-group">
+                <label>供血急診交接時間（選填，直赴血庫免填）：</label>
+                <input type="time" id="pickup-er-time" class="form-control" value="">
               </div>
               <div class="form-group">
                 <label>受血醫院簽收時間：</label>
@@ -864,10 +868,10 @@
           </div>
 
           <div class="section-box mt-3">
-            <h3 class="section-title"><i class="fa-solid fa-file-signature"></i> 二、供血出庫與受血交接簽章（一式二聯共用簽認）</h3>
+            <h3 class="section-title"><i class="fa-solid fa-file-signature"></i> 二、供血出庫、急診接駁（選填）與受血交接簽章（一式三聯共用簽認）</h3>
             <div class="grid-2col">
               <div class="sig-slot-wrap">
-                <label>供血血庫醫檢師 / 發放人簽章：</label>
+                <label>① 供血血庫醫檢師 / 發放人簽章：</label>
                 <div class="sig-block" data-sig-id="sig-pickup-bank">
                   <div class="sig-placeholder">
                     <i class="fa-solid fa-signature"></i>
@@ -878,18 +882,40 @@
               </div>
 
               <div class="sig-slot-wrap">
-                <label>出勤領血人員（EMT）簽章：</label>
+                <label>① 血庫領血人（EMT / 急診代領）簽章：</label>
                 <div class="sig-block" data-sig-id="sig-pickup-emt">
                   <div class="sig-placeholder">
                     <i class="fa-solid fa-signature"></i>
-                    <span>點擊簽署 (領血人員)</span>
+                    <span>點擊簽署 (血庫領血人)</span>
                   </div>
                 </div>
                 <input type="hidden" id="sig-pickup-emt-val" name="sig_pickup_emt">
               </div>
 
               <div class="sig-slot-wrap">
-                <label>受血醫院急診 / 血庫簽收人：</label>
+                <label>② 供血醫院急診交接人簽章（非必要／選填）：</label>
+                <div class="sig-block" data-sig-id="sig-pickup-er">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>選填：僅急診代領於檢傷區交接時簽署</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-pickup-er-val" name="sig_pickup_er">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>② 消防端急診接手 EMT 簽章（非必要／選填）：</label>
+                <div class="sig-block" data-sig-id="sig-pickup-er-emt">
+                  <div class="sig-placeholder">
+                    <i class="fa-solid fa-signature"></i>
+                    <span>選填：僅急診代領接駁時簽署</span>
+                  </div>
+                </div>
+                <input type="hidden" id="sig-pickup-er-emt-val" name="sig_pickup_er_emt">
+              </div>
+
+              <div class="sig-slot-wrap">
+                <label>③ 受血醫院急診 / 血庫簽收人：</label>
                 <div class="sig-block" data-sig-id="sig-pickup-recv">
                   <div class="sig-placeholder">
                     <i class="fa-solid fa-signature"></i>
@@ -900,7 +926,7 @@
               </div>
 
               <div class="sig-slot-wrap">
-                <label>隨車輸血 EMT-P 簽章：</label>
+                <label>③ 隨車輸血 EMT-P 簽章：</label>
                 <div class="sig-block" data-sig-id="sig-pickup-tp">
                   <div class="sig-placeholder">
                     <i class="fa-solid fa-signature"></i>
@@ -1029,8 +1055,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="pdf-generator.js?v=20261201_p5c"></script>
-  <script src="remote-sign.js?v=20261201_p5c"></script>
-  <script src="transfusion-app.js?v=20261201_p5c"></script>
+  <script src="pdf-generator.js?v=20261214_p5e"></script>
+  <script src="remote-sign.js?v=20261214_p5e"></script>
+  <script src="transfusion-app.js?v=20261214_p5e"></script>
 </body>
 </html>

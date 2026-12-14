@@ -561,71 +561,77 @@ class TransfusionPdfGenerator {
   }
 
   // =========================================================================
-  // 1. 【附表 1】到院前緊急輸血領血單（一式二聯）(P5 定案版)
+  // 1. 【附表 1】到院前緊急輸血領血單（一式三聯）(P5 定案版)
   // =========================================================================
   static generatePickupHTML(data) {
     const mg = this.getMinguoDate(data.date);
-    const hasSig = (url) => url ? `<img src="${url}" style="max-height: 22px; max-width: 85px; vertical-align: middle;" />` : '＿＿＿＿＿＿';
+    const hasSig = (url) => url ? `<img src="${url}" style="max-height: 17px; max-width: 72px; vertical-align: middle;" />` : '＿＿＿＿＿';
     const tblStyle = this.getTableStyles();
 
-    const buildSlip = (copyTitle) => `
-      <div style="margin-bottom: 4px;">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
-          <span style="font-size: 9.5pt; font-weight: bold; color: #0F172A;">【附表 1】 新竹縣政府消防局到院前緊急輸血領血單（${copyTitle}）</span>
-          <span style="font-size: 7.2pt; color: #475569;">優先使用供血醫院自備領血單；無自備時使用本單</span>
+    const buildSlip = (copyTitle, subNote, isOptional = false) => `
+      <div style="margin-bottom: 2px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1px;">
+          <span style="font-size: 8.5pt; font-weight: bold; color: ${isOptional ? '#B45309' : '#0F172A'};">【附表 1】 新竹縣政府消防局到院前緊急輸血領血單（${copyTitle}）</span>
+          <span style="font-size: 6.5pt; color: ${isOptional ? '#B45309' : '#475569'};">${subNote}</span>
         </div>
-        <table style="${tblStyle} font-size: 7.5pt; margin-bottom: 3px;">
+        <table style="${tblStyle} font-size: 6.9pt; margin-bottom: 2px;">
           <tr>
-            <td style="width: 33%; border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>申請日期：</strong>民國 ${mg.y} 年 ${mg.m} 月 ${mg.d} 日</td>
-            <td style="width: 34%; border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>119 救護紀錄表單號：</strong>${data.caseNo || ''}</td>
-            <td style="width: 33%; border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>領血分隊／載具：</strong>${data.unit || ''}</td>
+            <td style="width: 33%; border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>申請日期：</strong>民國 ${mg.y} 年 ${mg.m} 月 ${mg.d} 日</td>
+            <td style="width: 34%; border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>119 救護單號：</strong>${data.caseNo || ''}</td>
+            <td style="width: 33%; border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>領血分隊／載具：</strong>${data.unit || ''}</td>
           </tr>
           <tr>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>供血責任醫院：</strong>${data.hospital || ''}</td>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>受血責任醫院：</strong>${data.targetHospital || ''}</td>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>線上醫療指導醫師：</strong>${data.mdDoctor || ''}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>供血責任醫院：</strong>${data.hospital || ''}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>受血責任醫院：</strong>${data.targetHospital || ''}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>線上醫療指導醫師：</strong>${data.mdDoctor || ''}</td>
           </tr>
           <tr>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>傷病患姓名：</strong>${data.patientName || ''}</td>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>性別／年齡：</strong>${data.gender || ''} / ${data.age ? data.age + '歲' : '  歲'}</td>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;"><strong>身分證字號：</strong>${data.patientId || ''}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="border: 1px solid #94A3B8; padding: 2.5px 5px;">
-              <strong>初步診斷：</strong>嚴重創傷大量出血／出血性休克（■ 符合啟動指標，經線上醫導授權出庫）
-            </td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>傷病患姓名：</strong>${data.patientName || ''}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>性別／年齡：</strong>${data.gender || ''} / ${data.age ? data.age + '歲' : '  歲'}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;"><strong>身分證字號：</strong>${data.patientId || ''}</td>
           </tr>
         </table>
-        <div style="font-size: 7.5pt; line-height: 1.38; margin-bottom: 3px; padding: 2px 4px; background: #F8FAFC; border: 1px solid #CBD5E1;">
-          ■ <strong>領用血品規格：</strong>O 型 Rh 陽性減白紅血球濃厚液 E 陰性、c 陰性（O+ LPR E(-)c(-)），anti-E,c,Mia 抗體篩檢陰性（如適用） &nbsp; <strong>數量：</strong><u>&nbsp; ${data.pickupUnits || '__'} &nbsp;</u> 單位（2～4 單位）<br />
-          ■ <strong>血袋號碼（Barcode）：</strong>① <u>${data.bagNo || '＿＿＿＿＿＿'}</u> &nbsp; ② <u>${data.pickupBag2 || '＿＿＿＿＿＿'}</u> &nbsp; ③ <u>${data.pickupBag3 || '＿＿＿＿＿＿'}</u> &nbsp; ④ <u>${data.pickupBag4 || '＿＿＿＿＿＿'}</u>
+        <div style="font-size: 6.8pt; line-height: 1.28; margin-bottom: 2px; padding: 1.5px 4px; background: #F8FAFC; border: 1px solid #CBD5E1;">
+          ■ <strong>診斷：</strong>嚴重創傷大出血／休克（■ 符合指標經醫導授權）｜<strong>血品：</strong>O 型 Rh 陽性減白紅血球濃厚液 &nbsp; <strong>數量：</strong><u>&nbsp;${data.pickupUnits || '__'}&nbsp;</u> 單位（2～4U）<br />
+          ■ <strong>血袋號碼（Barcode）：</strong>① <u>${data.bagNo || '＿＿＿＿＿'}</u> &nbsp; ② <u>${data.pickupBag2 || '＿＿＿＿＿'}</u> &nbsp; ③ <u>${data.pickupBag3 || '＿＿＿＿＿'}</u> &nbsp; ④ <u>${data.pickupBag4 || '＿＿＿＿＿'}</u>
         </div>
-        <table style="${tblStyle} font-size: 7.4pt; margin-bottom: 0;">
+        <table style="${tblStyle} font-size: 6.7pt; margin-bottom: 0;">
           <tr>
-            <td style="width: 30%; border: 1px solid #94A3B8; padding: 2.5px 5px;">領血出庫時間：${data.pickupOutTime || '  時   分'}</td>
-            <td style="width: 35%; border: 1px solid #94A3B8; padding: 2.5px 5px;">供血血庫醫檢師／發放人：${hasSig(data.sigPickupBank)}</td>
-            <td style="width: 35%; border: 1px solid #94A3B8; padding: 2.5px 5px;">出勤領血人員（EMT）：${hasSig(data.sigPickupEmt)}</td>
+            <td style="width: 30%; border: 1px solid #94A3B8; padding: 1.5px 4px;">血庫出庫時間：${data.pickupOutTime || '  時  分'}</td>
+            <td style="width: 35%; border: 1px solid #94A3B8; padding: 1.5px 4px;">供血血庫發放人：${hasSig(data.sigPickupBank)}</td>
+            <td style="width: 35%; border: 1px solid #94A3B8; padding: 1.5px 4px;">血庫領血人(EMT/急診)：${hasSig(data.sigPickupEmt)}</td>
+          </tr>
+          <tr style="background: #F8FAFC; color: #475569;">
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;">急診交接時間(選填)：${data.pickupErTime || '  時  分'}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;">供血急診交接人(選填)：${hasSig(data.sigPickupEr)}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;">消防接手 EMT(選填)：${hasSig(data.sigPickupErEmt)}</td>
           </tr>
           <tr>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;">受血醫院簽收時間：${data.pickupArrTime || '  時   分'}</td>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;">受血醫院急診／血庫簽收人：${hasSig(data.sigPickupRecv)}</td>
-            <td style="border: 1px solid #94A3B8; padding: 2.5px 5px;">隨車輸血 EMT-P 簽章：${hasSig(data.sigPickupTp)}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;">受血醫院簽收時間：${data.pickupArrTime || '  時  分'}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;">受血急診／血庫簽收人：${hasSig(data.sigPickupRecv)}</td>
+            <td style="border: 1px solid #94A3B8; padding: 1.5px 4px;">隨車輸血 EMT-P 簽章：${hasSig(data.sigPickupTp)}</td>
           </tr>
         </table>
       </div>
     `;
 
+    const cutLine = `
+      <div style="text-align: center; font-size: 7pt; color: #64748B; margin: 5px 0; border-top: 1px dashed #94A3B8; line-height: 0.1em;">
+        <span style="background: #fff; padding: 0 6px;">✂ 撕開交接線 ✂</span>
+      </div>
+    `;
+
     return `
       <div class="pdf-page" style="${this.getBaseStyles()}">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-          <span style="font-size: 8pt; color: #475569;">新竹縣政府消防局 到院前緊急救護作業流程標準表單</span>
-          <span style="font-size: 8.5pt; font-weight: bold; color: #0E7490;">【附表 1】</span>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
+          <span style="font-size: 7.5pt; color: #475569;">新竹縣政府消防局 到院前緊急救護作業流程標準表單（優先使用供血醫院自備領血單）</span>
+          <span style="font-size: 8pt; font-weight: bold; color: #0E7490;">【附表 1】一式三聯</span>
         </div>
-        ${buildSlip('供血醫院血庫留存聯')}
-        <div style="text-align: center; font-size: 8pt; color: #64748B; margin: 10px 0; border-top: 1px dashed #94A3B8; line-height: 0.1em;">
-          <span style="background: #fff; padding: 0 8px;">✂ 撕開交接線 ✂</span>
-        </div>
-        ${buildSlip('傷病患／受血醫院交接聯')}
+        ${buildSlip('第一聯：供血醫院血庫留存聯', '血庫核對出庫後撕留第一聯')}
+        ${cutLine}
+        ${buildSlip('第二聯：供血醫院急診留存聯【非必要／選填】', '僅急診代領於檢傷區交接時留存；直赴血庫免填', true)}
+        ${cutLine}
+        ${buildSlip('第三聯：傷病患／受血醫院交接聯', '隨血品送達受血醫院簽收核銷')}
       </div>
     `;
   }
@@ -894,9 +900,10 @@ function collectCurrentPageData() {
     untransDiscardChk: getCheck('untrans-discard-chk'),
     untransDiscardQty: getVal('untrans-discard-qty'),
 
-    // Pickup Slip (附表 5)
+    // Pickup Slip (附表 1 一式三聯)
     pickupUnits: getVal('pickup-units', '2'),
     pickupOutTime: getVal('pickup-out-time'),
+    pickupErTime: getVal('pickup-er-time'),
     pickupArrTime: getVal('pickup-arr-time'),
     pickupBag2: getVal('pickup-bag-2'),
     pickupBag3: getVal('pickup-bag-3'),
@@ -934,6 +941,8 @@ function collectCurrentPageData() {
     sigReactHosp: getVal('sig-react-hosp-val'),
     sigPickupBank: getVal('sig-pickup-bank-val'),
     sigPickupEmt: getVal('sig-pickup-emt-val'),
+    sigPickupEr: getVal('sig-pickup-er-val'),
+    sigPickupErEmt: getVal('sig-pickup-er-emt-val'),
     sigPickupRecv: getVal('sig-pickup-recv-val'),
     sigPickupTp: getVal('sig-pickup-tp-val')
   };
